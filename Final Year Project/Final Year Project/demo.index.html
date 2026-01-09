@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stockify - AI Powered Real-Time Stock & Cryptocurrency Tracker with Market Intelligence">
+    <meta name="keywords" content="stocks, cryptocurrency, AI, market, trading, portfolio, NSE, BSE">
+    <meta name="author" content="Stockify Team">
+    <title>Stockify - AI Powered Stock & Crypto Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="login-link" href="login.html">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #244c75;
+            --secondary: #25e1de;
+            --accent: #16c784;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #7f8c8d;
+            --indian: #FF9933;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+            color: var(--secondary);
+        }
+        
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .logo span {
+            color: var(--secondary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--secondary);
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--secondary);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1bb9b7;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 225, 222, 0.3);
+        }
+        
+        /* Mobile Menu */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .mobile-menu-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .mobile-nav {
+            display: none;
+            background: var(--primary);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            height: calc(100vh - 70px);
+            z-index: 99;
+            padding: 20px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        
+        .mobile-nav.active {
+            transform: translateX(0);
+        }
+        
+        .mobile-nav ul {
+            list-style: none;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .mobile-nav ul li {
+            margin: 20px 0;
+        }
+        
+        .mobile-nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            font-weight: 500;
+            display: block;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+        
+        .mobile-nav ul li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1590283603385-17ffb3a7f29f?ixlib=rb-4.0.3') no-repeat center center/cover;
+            color: white;
+            text-align: center;
+        }
+        
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+        
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            position: relative;
+        }
+        
+        .search-bar input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px 0 0 50px;
+            font-size: 16px;
+            box-shadow: var(--shadow);
+        }
+        
+        .search-bar button {
+            padding: 15px 25px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 0 50px 50px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+        
+        .search-bar button:hover {
+            background: #1bb9b7;
+        }
+        
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 0 0 10px 10px;
+            box-shadow: var(--shadow);
+            z-index: 10;
+            display: none;
+        }
+        
+        .search-suggestions.active {
+            display: block;
+        }
+        
+        .suggestion-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .suggestion-item:hover {
+            background: #f5f7fa;
+        }
+        
+        .suggestion-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Market Tabs */
+        .market-tabs {
+            display: flex;
+            justify-content: center;
+            margin: 40px 0 20px;
+            gap: 10px;
+        }
+        
+        .market-tab {
+            padding: 12px 25px;
+            background: white;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .market-tab.active {
+            background: var(--indian);
+            color: white;
+        }
+        
+        .market-tab:hover:not(.active) {
+            background: #f5f7fa;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            padding: 20px 0 40px;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 3px;
+            background: var(--secondary);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .section-title p {
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--secondary);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(52, 152, 219, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 20px;
+        }
+        
+        .card-icon.indian {
+            background: rgba(255, 153, 51, 0.1);
+            color: var(--indian);
+        }
+        
+        .price {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .change {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        
+        .change.positive {
+            background: rgba(22, 199, 132, 0.1);
+            color: #16c784;
+        }
+        
+        .change.negative {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .time-filters {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .time-filters button {
+            padding: 8px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-filters button.active {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .time-filters button:hover:not(.active) {
+            background: #f5f7fa;
+        }
+        
+        /* Indian Market Section */
+        .indian-market {
+            background: white;
+            padding: 40px 0;
+        }
+        
+        .indices {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .index-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s;
+        }
+        
+        .index-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .index-name {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 10px;
+        }
+        
+        .index-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .index-change {
+            font-weight: 600;
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 60px 0;
+            background: white;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 30px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--secondary);
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .feature i {
+            font-size: 40px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+        
+        .feature h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        /* Portfolio Section */
+        .portfolio {
+            padding: 60px 0;
+            background: #f8f9fa;
+        }
+        
+        .portfolio-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .portfolio-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .portfolio-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            padding-bottom: 10px;
+            color: var(--secondary);
+        }
+        
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-column a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: var(--secondary);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icons a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .social-icons a:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #bdc3c7;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .header-content {
+                flex-direction: row;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .mobile-nav {
+                display: flex;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .search-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .search-bar input {
+                border-radius: 50px;
+            }
+            
+            .search-bar button {
+                border-radius: 50px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+            
+            .auth-buttons {
+                display: none;
+            }
+            
+            .hero {
+                padding: 40px 0;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .section-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .time-filters {
+                flex-wrap: wrap;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .market-tabs {
+                flex-wrap: wrap;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 20px;
+            }
+            
+            .hero h2 {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .price {
+                font-size: 24px;
+            }
+            
+            .feature {
+                padding: 20px;
+            }
+            
+            .feature i {
+                font-size: 32px;
+            }
+            
+            .index-value {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-chart-line"></i>
+                    <h1>Stockify</h1>
+                </div>
+                
+                <nav>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Stocks</a></li>
+                        <li><a href="#">Cryptocurrency</a></li>
+                        <li><a href="#">AI Analysis</a></li>
+                        <li><a href="#">News</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <button class="btn btn-primary" id="signupBtn">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                </div>
+                
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+        <ul>
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Stocks</a></li>
+            <li><a href="#">Cryptocurrency</a></li>
+            <li><a href="#">AI Analysis</a></li>
+            <li><a href="#">News</a></li>
+            
+            <li><a href="login.html" class="btn btn-outline">Login</a></li>
+            <li><a href="#" class="btn btn-primary">Sign Up</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>AI Powered Real-Time Market Intelligence</h2>
+            <p>Track stocks, cryptocurrencies, and get AI-powered predictions all in one place. Make informed investment decisions with Stockify.</p>
+            
+            <div class="search-bar">
+                <input type="text" placeholder="Search for stocks or cryptocurrencies..." id="searchInput" aria-label="Search for stocks or cryptocurrencies">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <div class="search-suggestions" id="searchSuggestions">
+                    <!-- Search suggestions will be populated here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Tabs -->
+    <div class="container">
+        <div class="market-tabs">
+            <button class="market-tab active" data-market="global">
+                <i class="fas fa-globe"></i> Global Markets
+            </button>
+            <button class="market-tab" data-market="indian">
+                <i class="fas fa-flag"></i> Indian Markets
+            </button>
+        </div>
+    </div>
+
+    <!-- Global Dashboard Section -->
+    <section class="dashboard" id="globalMarket">
+        <div class="container">
+            <div class="section-title">
+                <h2>Global Market Overview</h2>
+                <p>Real-time data for popular stocks and cryptocurrencies</p>
+            </div>
+            
+            <div class="cards">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Bitcoin (BTC)</div>
+                        <div class="card-icon">
+                            <i class="fab fa-bitcoin"></i>
+                        </div>
+                    </div>
+                    <div class="price">$41,259.87</div>
+                    <div class="change positive">+2.45%</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Ethereum (ETH)</div>
+                        <div class="card-icon">
+                            <i class="fab fa-ethereum"></i>
+                        </div>
+                    </div>
+                    <div class="price">$2,189.34</div>
+                    <div class="change positive">+1.87%</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Apple (AAPL)</div>
+                        <div class="card-icon">
+                            <i class="fab fa-apple"></i>
+                        </div>
+                    </div>
+                    <div class="price">$176.55</div>
+                    <div class="change negative">-0.32%</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Bitcoin (BTC) Price Chart</h3>
+                    <div class="time-filters">
+                        <button class="active" data-time="1d">1D</button>
+                        <button data-time="1w">1W</button>
+                        <button data-time="1m">1M</button>
+                        <button data-time="3m">3M</button>
+                        <button data-time="1y">1Y</button>
+                    </div>
+                </div>
+                <canvas id="priceChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Indian Market Section -->
+    <section class="indian-market" id="indianMarket" style="display: none;">
+        <div class="container">
+            <div class="section-title">
+                <h2>Indian Stock Market</h2>
+                <p>Live updates from NSE and BSE</p>
+            </div>
+            
+            <div class="indices">
+                <div class="index-card">
+                    <div class="index-name">NIFTY 50</div>
+                    <div class="index-value">22,415.65</div>
+                    <div class="index-change positive">+145.20 (+0.65%)</div>
+                </div>
+                
+                <div class="index-card">
+                    <div class="index-name">SENSEX</div>
+                    <div class="index-value">73,842.57</div>
+                    <div class="index-change positive">+482.36 (+0.66%)</div>
+                </div>
+                
+                <div class="index-card">
+                    <div class="index-name">BANK NIFTY</div>
+                    <div class="index-value">48,312.80</div>
+                    <div class="index-change positive">+312.45 (+0.65%)</div>
+                </div>
+                
+                <div class="index-card">
+                    <div class="index-name">NIFTY IT</div>
+                    <div class="index-value">36,842.15</div>
+                    <div class="index-change negative">-125.40 (-0.34%)</div>
+                </div>
+            </div>
+            
+            <div class="cards">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Reliance Industries</div>
+                        <div class="card-icon indian">
+                            <i class="fas fa-industry"></i>
+                        </div>
+                    </div>
+                    <div class="price">₹2,845.60</div>
+                    <div class="change positive">+1.25%</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">TCS</div>
+                        <div class="card-icon indian">
+                            <i class="fas fa-laptop-code"></i>
+                        </div>
+                    </div>
+                    <div class="price">₹3,812.75</div>
+                    <div class="change negative">-0.85%</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">HDFC Bank</div>
+                        <div class="card-icon indian">
+                            <i class="fas fa-university"></i>
+                        </div>
+                    </div>
+                    <div class="price">₹1,642.30</div>
+                    <div class="change positive">+0.92%</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>NIFTY 50 Index Chart</h3>
+                    <div class="time-filters">
+                        <button class="active" data-time="1d">1D</button>
+                        <button data-time="1w">1W</button>
+                        <button data-time="1m">1M</button>
+                        <button data-time="3m">3M</button>
+                        <button data-time="1y">1Y</button>
+                    </div>
+                </div>
+                <canvas id="niftyChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section class="portfolio">
+        <div class="container">
+            <div class="section-title">
+                <h2>Portfolio Overview</h2>
+                <p>Track your investments and performance</p>
+            </div>
+            
+            <div class="portfolio-summary">
+                <div class="portfolio-card">
+                    <div class="index-name">Total Value</div>
+                    <div class="portfolio-value">$24,582.45</div>
+                    <div class="index-change positive">+$1,245.60 (+5.33%)</div>
+                </div>
+                
+                <div class="portfolio-card">
+                    <div class="index-name">Today's Change</div>
+                    <div class="portfolio-value">+$342.18</div>
+                    <div class="index-change positive">+1.41%</div>
+                </div>
+                
+                <div class="portfolio-card">
+                    <div class="index-name">Stocks</div>
+                    <div class="portfolio-value">$18,245.30</div>
+                    <div class="index-change positive">+4.25%</div>
+                </div>
+                
+                <div class="portfolio-card">
+                    <div class="index-name">Crypto</div>
+                    <div class="portfolio-value">$6,337.15</div>
+                    <div class="index-change positive">+8.72%</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Portfolio Performance</h3>
+                    <div class="time-filters">
+                        <button class="active" data-time="1d">1D</button>
+                        <button data-time="1w">1W</button>
+                        <button data-time="1m">1M</button>
+                        <button data-time="3m">3M</button>
+                        <button data-time="1y">1Y</button>
+                    </div>
+                </div>
+                <canvas id="portfolioChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Powerful Features</h2>
+                <p>Everything you need to track and analyze the markets</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Real-Time Data</h3>
+                    <p>Get real-time updates for stocks and cryptocurrencies with minimal latency.</p>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-brain"></i>
+                    <h3>AI Predictions</h3>
+                    <p>Our AI algorithms analyze market trends to provide price predictions.</p>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-bell"></i>
+                    <h3>Smart Alerts</h3>
+                    <p>Set custom alerts for price movements, volume changes, and technical indicators.</p>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-newspaper"></i>
+                    <h3>News Integration</h3>
+                    <p>Latest financial news aggregated from trusted sources around the web.</p>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Portfolio Tracking</h3>
+                    <p>Track your investments and visualize your portfolio performance.</p>
+                </div>
+                
+                <div class="feature">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h3>Mobile Friendly</h3>
+                    <p>Access Stockify on any device with our responsive design.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Stockify</h3>
+                    <p>AI powered real-time stock market and cryptocurrency tracking platform.</p>
+                    <div class="social-icons">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#">Home</a></li>
+                        <li><a href="#">Dashboard</a></li>
+                        <li><a href="#">Stocks</a></li>
+                        <li><a href="#">Cryptocurrency</a></li>
+                        <li><a href="#">AI Analysis</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">News</a></li>
+                        <li><a href="#">Learning Center</a></li>
+                        <li><a href="#">Market Updates</a></li>
+                        <li><a href="#">API Documentation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Contact Us</h3>
+                    <ul>
+                        <li><i class="fas fa-map-marker-alt"></i> MIT POLYTECHNIC CSN MH</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-envelope"></i> info@Stockify.com</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2025 Stockify. All rights reserved. | Diploma Final Year Project</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile menu functionality
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileNav = document.getElementById('mobileNav');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileNav.classList.toggle('active');
+            mobileMenuBtn.innerHTML = mobileNav.classList.contains('active') ? 
+                '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+        });
+        
+        // Close mobile menu when clicking on links
+        const mobileLinks = document.querySelectorAll('.mobile-nav a');
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileNav.classList.remove('active');
+                mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchSuggestions = document.getElementById('searchSuggestions');
+        
+        // Sample search suggestions
+        const suggestions = [
+            { name: 'Bitcoin (BTC)', type: 'crypto', icon: 'fab fa-bitcoin' },
+            { name: 'Ethereum (ETH)', type: 'crypto', icon: 'fab fa-ethereum' },
+            { name: 'Apple (AAPL)', type: 'stock', icon: 'fab fa-apple' },
+            { name: 'Tesla (TSLA)', type: 'stock', icon: 'fas fa-car' },
+            { name: 'Reliance Industries', type: 'stock', icon: 'fas fa-industry' },
+            { name: 'TCS', type: 'stock', icon: 'fas fa-laptop-code' }
+        ];
+        
+        searchInput.addEventListener('input', function() {
+            const value = this.value.trim().toLowerCase();
+            searchSuggestions.innerHTML = '';
+            
+            if (value.length > 0) {
+                const filtered = suggestions.filter(item => 
+                    item.name.toLowerCase().includes(value)
+                );
+                
+                if (filtered.length > 0) {
+                    searchSuggestions.classList.add('active');
+                    
+                    filtered.forEach(item => {
+                        const div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        div.innerHTML = `
+                            <i class="${item.icon}"></i>
+                            <span>${item.name}</span>
+                        `;
+                        div.addEventListener('click', () => {
+                            searchInput.value = item.name;
+                            searchSuggestions.classList.remove('active');
+                            performSearch(item.name);
+                        });
+                        searchSuggestions.appendChild(div);
+                    });
+                } else {
+                    searchSuggestions.classList.remove('active');
+                }
+            } else {
+                searchSuggestions.classList.remove('active');
+            }
+        });
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+                searchSuggestions.classList.remove('active');
+            }
+        });
+        
+        function performSearch(query) {
+            if (query.trim() !== '') {
+                // Show loading state
+                const originalText = searchBtn.innerHTML;
+                searchBtn.innerHTML = '<div class="loading"></div>';
+                searchBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    alert(`Searching for: ${query}`);
+                    searchInput.value = '';
+                    searchBtn.innerHTML = originalText;
+                    searchBtn.disabled = false;
+                }, 1000);
+            } else {
+                alert('Please enter a search term');
+            }
+        }
+        
+        searchBtn.addEventListener('click', () => {
+            performSearch(searchInput.value);
+        });
+        
+        // Allow pressing Enter to search
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch(searchInput.value);
+            }
+        });
+        
+        // Login/Signup buttons
+        const loginBtn = document.getElementById('loginBtn');
+        const signupBtn = document.getElementById('signupBtn');
+        
+        loginBtn.addEventListener('click', () => {
+            alert('Login button clicked. Redirect to login page.');
+        });
+        
+        signupBtn.addEventListener('click', () => {
+            alert('Sign Up button clicked. Redirect to registration page.');
+        });
+        
+        
+        // Market tabs functionality
+        const marketTabs = document.querySelectorAll('.market-tab');
+        const globalMarket = document.getElementById('globalMarket');
+        const indianMarket = document.getElementById('indianMarket');
+        
+        marketTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Update active tab
+                marketTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show relevant market section
+                if (tab.dataset.market === 'global') {
+                    globalMarket.style.display = 'block';
+                    indianMarket.style.display = 'none';
+                } else {
+                    globalMarket.style.display = 'none';
+                    indianMarket.style.display = 'block';
+                }
+            });
+        });
+        
+        // Chart initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            // Global market chart
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            
+            // Generate sample data
+            const data = [];
+            let value = 40000;
+            for (let i = 0; i < 24; i++) {
+                value += Math.random() * 200 - 100;
+                data.push(value);
+            }
+            
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00'],
+                    datasets: [{
+                        label: 'BTC Price (USD)',
+                        data: data,
+                        borderColor: '#25e1de',
+                        backgroundColor: 'rgba(37, 225, 222, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Indian market chart
+            const niftyCtx = document.getElementById('niftyChart').getContext('2d');
+            
+            // Generate sample data for Nifty
+            const niftyData = [];
+            let niftyValue = 22000;
+            for (let i = 0; i < 24; i++) {
+                niftyValue += Math.random() * 50 - 25;
+                niftyData.push(niftyValue);
+            }
+            
+            const niftyChart = new Chart(niftyCtx, {
+                type: 'line',
+                data: {
+                    labels: ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00'],
+                    datasets: [{
+                        label: 'NIFTY 50',
+                        data: niftyData,
+                        borderColor: '#FF9933',
+                        backgroundColor: 'rgba(255, 153, 51, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Portfolio chart
+            const portfolioCtx = document.getElementById('portfolioChart').getContext('2d');
+            
+            // Generate sample data for portfolio
+            const portfolioData = [];
+            let portfolioValue = 20000;
+            for (let i = 0; i < 12; i++) {
+                portfolioValue += Math.random() * 500 - 200;
+                portfolioData.push(portfolioValue);
+            }
+            
+            const portfolioChart = new Chart(portfolioCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Portfolio Value',
+                        data: portfolioData,
+                        borderColor: '#16c784',
+                        backgroundColor: 'rgba(22, 199, 132, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Time filter buttons for global chart
+            const timeFilters = document.querySelectorAll('#globalMarket .time-filters button');
+            timeFilters.forEach(button => {
+                button.addEventListener('click', function() {
+                    timeFilters.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Simulate loading new data based on time filter
+                    const newData = [];
+                    let newValue = 40000;
+                    const dataPoints = this.dataset.time === '1y' ? 12 : 24;
+                    
+                    for (let i = 0; i < dataPoints; i++) {
+                        newValue += Math.random() * 200 - 100;
+                        newData.push(newValue);
+                    }
+                    
+                    // Update chart with new data
+                    chart.data.datasets[0].data = newData;
+                    
+                    // Update labels based on time filter
+                    let newLabels = [];
+                    if (this.dataset.time === '1d') {
+                        newLabels = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00'];
+                    } else if (this.dataset.time === '1w') {
+                        newLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    } else if (this.dataset.time === '1m') {
+                        newLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                    } else if (this.dataset.time === '3m') {
+                        newLabels = ['Month 1', 'Month 2', 'Month 3'];
+                    } else if (this.dataset.time === '1y') {
+                        newLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    }
+                    
+                    chart.data.labels = newLabels;
+                    chart.update();
+                });
+            });
+            
+            // Time filter buttons for Indian chart
+            const niftyTimeFilters = document.querySelectorAll('#indianMarket .time-filters button');
+            niftyTimeFilters.forEach(button => {
+                button.addEventListener('click', function() {
+                    niftyTimeFilters.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Simulate loading new data based on time filter
+                    const newData = [];
+                    let newValue = 22000;
+                    const dataPoints = this.dataset.time === '1y' ? 12 : 24;
+                    
+                    for (let i = 0; i < dataPoints; i++) {
+                        newValue += Math.random() * 50 - 25;
+                        newData.push(newValue);
+                    }
+                    
+                    // Update chart with new data
+                    niftyChart.data.datasets[0].data = newData;
+                    
+                    // Update labels based on time filter
+                    let newLabels = [];
+                    if (this.dataset.time === '1d') {
+                        newLabels = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00'];
+                    } else if (this.dataset.time === '1w') {
+                        newLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    } else if (this.dataset.time === '1m') {
+                        newLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                    } else if (this.dataset.time === '3m') {
+                        newLabels = ['Month 1', 'Month 2', 'Month 3'];
+                    } else if (this.dataset.time === '1y') {
+                        newLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    }
+                    
+                    niftyChart.data.labels = newLabels;
+                    niftyChart.update();
+                });
+            });
+            
+            // Time filter buttons for portfolio chart
+            const portfolioTimeFilters = document.querySelectorAll('#portfolioChart').closest('.chart-container').querySelectorAll('.time-filters button');
+            portfolioTimeFilters.forEach(button => {
+                button.addEventListener('click', function() {
+                    portfolioTimeFilters.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Simulate loading new data based on time filter
+                    const newData = [];
+                    let newValue = 20000;
+                    const dataPoints = this.dataset.time === '1y' ? 12 : 24;
+                    
+                    for (let i = 0; i < dataPoints; i++) {
+                        newValue += Math.random() * 500 - 200;
+                        newData.push(newValue);
+                    }
+                    
+                    // Update chart with new data
+                    portfolioChart.data.datasets[0].data = newData;
+                    
+                    // Update labels based on time filter
+                    let newLabels = [];
+                    if (this.dataset.time === '1d') {
+                        newLabels = ['9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00', '00:00', '1:00', '2:00', '3:00', '4:00', '5:00', '6:00', '7:00', '8:00'];
+                    } else if (this.dataset.time === '1w') {
+                        newLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    } else if (this.dataset.time === '1m') {
+                        newLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                    } else if (this.dataset.time === '3m') {
+                        newLabels = ['Month 1', 'Month 2', 'Month 3'];
+                    } else if (this.dataset.time === '1y') {
+                        newLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    }
+                    
+                    portfolioChart.data.labels = newLabels;
+                    portfolioChart.update();
+                });
+            });
+            
+            // Simulate real-time updates for global market
+            setInterval(() => {
+                // Update prices with random changes
+                const prices = document.querySelectorAll('#globalMarket .price');
+                const changes = document.querySelectorAll('#globalMarket .change');
+                
+                prices.forEach((price, index) => {
+                    const currentPrice = parseFloat(price.textContent.replace('$', '').replace(',', ''));
+                    const changePercent = (Math.random() - 0.5) * 2;
+                    const newPrice = currentPrice * (1 + changePercent / 100);
+                    
+                    price.textContent = '$' + newPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    
+                    // Update change indicator
+                    changes[index].textContent = (changePercent >= 0 ? '+' : '') + changePercent.toFixed(2) + '%';
+                    changes[index].className = 'change ' + (changePercent >= 0 ? 'positive' : 'negative');
+                });
+                
+                // Update chart with new data point
+                const newValue = chart.data.datasets[0].data[chart.data.datasets[0].data.length - 1] + (Math.random() * 200 - 100);
+                chart.data.datasets[0].data.push(newValue);
+                chart.data.datasets[0].data.shift();
+                chart.update('none');
+            }, 5000);
+            
+            // Simulate real-time updates for Indian market
+            setInterval(() => {
+                // Update Indian indices
+                const indices = document.querySelectorAll('.index-value');
+                const indexChanges = document.querySelectorAll('.index-change');
+                
+                indices.forEach((index, i) => {
+                    const currentValue = parseFloat(index.textContent.replace(',', ''));
+                    const changePercent = (Math.random() - 0.4) * 0.5; // Smaller changes for indices
+                    const newValue = currentValue * (1 + changePercent / 100);
+                    
+                    index.textContent = newValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    
+                    // Calculate change points
+                    const changePoints = Math.abs(newValue - currentValue).toFixed(2);
+                    
+                    // Update change indicator
+                    if (changePercent >= 0) {
+                        indexChanges[i].textContent = `+${changePoints} (+${changePercent.toFixed(2)}%)`;
+                        indexChanges[i].className = 'index-change positive';
+                    } else {
+                        indexChanges[i].textContent = `-${changePoints} (${changePercent.toFixed(2)}%)`;
+                        indexChanges[i].className = 'index-change negative';
+                    }
+                });
+                
+                // Update Indian stock prices
+                const indianPrices = document.querySelectorAll('#indianMarket .price');
+                const indianChanges = document.querySelectorAll('#indianMarket .change');
+                
+                indianPrices.forEach((price, index) => {
+                    const currentPrice = parseFloat(price.textContent.replace('₹', '').replace(',', ''));
+                    const changePercent = (Math.random() - 0.5) * 1.5;
+                    const newPrice = currentPrice * (1 + changePercent / 100);
+                    
+                    price.textContent = '₹' + newPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    
+                    // Update change indicator
+                    indianChanges[index].textContent = (changePercent >= 0 ? '+' : '') + changePercent.toFixed(2) + '%';
+                    indianChanges[index].className = 'change ' + (changePercent >= 0 ? 'positive' : 'negative');
+                });
+                
+                // Update Nifty chart with new data point
+                const newNiftyValue = niftyChart.data.datasets[0].data[niftyChart.data.datasets[0].data.length - 1] + (Math.random() * 50 - 25);
+                niftyChart.data.datasets[0].data.push(newNiftyValue);
+                niftyChart.data.datasets[0].data.shift();
+                niftyChart.update('none');
+            }, 5000);
+            
+            // Simulate real-time updates for portfolio
+            setInterval(() => {
+                // Update portfolio values
+                const portfolioValues = document.querySelectorAll('.portfolio-value');
+                const portfolioChanges = document.querySelectorAll('.portfolio-card .index-change');
+                
+                portfolioValues.forEach((value, index) => {
+                    if (index === 0) { // Total Value
+                        const currentValue = parseFloat(value.textContent.replace('$', '').replace(',', ''));
+                        const changePercent = (Math.random() - 0.4) * 0.8;
+                        const newValue = currentValue * (1 + changePercent / 100);
+                        
+                        value.textContent = '$' + newValue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                        
+                        // Calculate change amount
+                        const changeAmount = newValue - currentValue;
+                        
+                        // Update change indicator
+                        if (changePercent >= 0) {
+                            portfolioChanges[index].textContent = `+$${Math.abs(changeAmount).toFixed(2)} (+${changePercent.toFixed(2)}%)`;
+                            portfolioChanges[index].className = 'index-change positive';
+                        } else {
+                            portfolioChanges[index].textContent = `-$${Math.abs(changeAmount).toFixed(2)} (${changePercent.toFixed(2)}%)`;
+                            portfolioChanges[index].className = 'index-change negative';
+                        }
+                    }
+                });
+                
+                // Update portfolio chart with new data point
+                const newPortfolioValue = portfolioChart.data.datasets[0].data[portfolioChart.data.datasets[0].data.length - 1] + (Math.random() * 500 - 200);
+                portfolioChart.data.datasets[0].data.push(newPortfolioValue);
+                portfolioChart.data.datasets[0].data.shift();
+                portfolioChart.update('none');
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

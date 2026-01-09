@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Stockify AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Login Page Specific Styles */
+        .login-page {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .login-hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .login-hero p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .features-list {
+            list-style: none;
+            margin-top: 40px;
+        }
+        
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+        .features-list i {
+            color: var(--secondary);
+            font-size: 1.2rem;
+            width: 30px;
+        }
+        
+        .login-form-section {
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .form-header h2 {
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .form-header p {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .login-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .login-tab {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .login-tab.active {
+            color: var(--primary);
+        }
+        
+        .login-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary);
+        }
+        
+        .login-form {
+            display: none;
+        }
+        
+        .login-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(37, 225, 222, 0.1);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .form-footer a {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .social-login {
+            margin-top: 30px;
+        }
+        
+        .social-login p {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .social-login p::before,
+        .social-login p::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: #eee;
+        }
+        
+        .social-login p::before {
+            left: 0;
+        }
+        
+        .social-login p::after {
+            right: 0;
+        }
+        
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #eee;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .social-btn.google {
+            color: #DB4437;
+        }
+        
+        .social-btn.apple {
+            color: #000000;
+        }
+        
+        .social-btn:hover {
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        /* Password Strength */
+        .password-strength {
+            margin-top: 10px;
+        }
+        
+        .strength-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+        }
+        
+        .strength-text {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 600px;
+            }
+            
+            .login-hero {
+                padding: 40px;
+            }
+            
+            .login-form-section {
+                padding: 40px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .login-page {
+                padding: 10px;
+            }
+            
+            .login-container {
+                border-radius: 15px;
+            }
+            
+            .login-hero,
+            .login-form-section {
+                padding: 30px;
+            }
+            
+            .login-hero h1 {
+                font-size: 2rem;
+            }
+            
+            .form-header h2 {
+                font-size: 1.8rem;
+            }
+            
+            .social-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .login-form.active {
+            animation: fadeIn 0.5s ease;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <!-- Hero Section -->
+        <div class="login-hero">
+            <div class="logo" style="margin-bottom: 40px;">
+                <i class="fas fa-chart-line" style="font-size: 2.5rem;"></i>
+                <h1 style="font-size: 2.5rem;">Stockify <span>AI</span></h1>
+            </div>
+            
+            <h1>Welcome to Intelligent Investing</h1>
+            <p>Join thousands of investors who use Stockify AI to make smarter investment decisions with real-time market data and AI-powered insights.</p>
+            
+            <ul class="features-list">
+                <li>
+                    <i class="fas fa-bolt"></i>
+                    <span>Real-time market data and AI predictions</span>
+                </li>
+                <li>
+                    <i class="fas fa-robot"></i>
+                    <span>Machine learning algorithms for smart investing</span>
+                </li>
+                <li>
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Bank-level security for your investments</span>
+                </li>
+                <li>
+                    <i class="fas fa-mobile-alt"></i>
+                    <span>Access from any device, anywhere</span>
+                </li>
+                <li>
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Advanced portfolio tracking and analytics</span>
+                </li>
+            </ul>
+            
+            <div style="margin-top: 40px; color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                <i class="fas fa-lock"></i> Your data is protected with 256-bit encryption
+            </div>
+        </div>
+
+        <!-- Login/Register Forms -->
+        <div class="login-form-section">
+            <div class="form-header">
+                <h2>Welcome Back</h2>
+                <p>Sign in to access your portfolio and market insights</p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="login-tabs">
+                <button class="login-tab active" data-form="login">Sign In</button>
+                <button class="login-tab" data-form="register">Create Account</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="login-form active">
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                    <a href="#" style="margin-left: auto; font-size: 0.9rem;">Forgot password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+                
+                <div class="social-login">
+                    <p>Or sign in with</p>
+                    <div class="social-buttons">
+                        <button type="button" class="social-btn google">
+                            <i class="fab fa-google"></i>
+                            Google
+                        </button>
+                        <button type="button" class="social-btn apple">
+                            <i class="fab fa-apple"></i>
+                            Apple
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-footer">
+                    <p>Don't have an account? <a href="#" id="switchToRegister">Sign up here</a></p>
+                </div>
+            </form>
+            
+            <!-- Register Form -->
+            <form id="registerForm" class="login-form">
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" class="form-control" id="registerName" placeholder="Enter your full name" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerEmail">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" class="form-control" id="registerEmail" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerPhone">Phone Number</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-phone"></i>
+                        <input type="tel" class="form-control" id="registerPhone" placeholder="Enter your phone number">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="registerPassword" placeholder="Create a password" required oninput="checkPasswordStrength(this.value)">
+                    </div>
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <div class="strength-text" id="strengthText">Password strength: Weak</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm your password" required>
+                    </div>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="terms" required>
+                    <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="newsletter">
+                    <label for="newsletter">Subscribe to market insights and updates</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px;">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                
+                <div class="social-login">
+                    <p>Or sign up with</p>
+                    <div class="social-buttons">
+                        <button type="button" class="social-btn google">
+                            <i class="fab fa-google"></i>
+                            Google
+                        </button>
+                        <button type="button" class="social-btn apple">
+                            <i class="fab fa-apple"></i>
+                            Apple
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-footer">
+                    <p>Already have an account? <a href="#" id="switchToLogin">Sign in here</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Login Page Specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check URL for signup parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('signup') && urlParams.get('signup') === 'true') {
+                switchToRegister();
+            }
+            
+            // Initialize login page
+            initLoginPage();
+        });
+        
+        // Initialize Login Page
+        function initLoginPage() {
+            // Setup tab switching
+            setupTabs();
+            
+            // Setup form submissions
+            setupForms();
+            
+            // Setup social buttons
+            setupSocialButtons();
+        }
+        
+        // Setup Tabs
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.login-tab');
+            const forms = document.querySelectorAll('.login-form');
+            const switchToRegister = document.getElementById('switchToRegister');
+            const switchToLogin = document.getElementById('switchToLogin');
+            
+            // Tab click handlers
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const formId = this.dataset.form;
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show corresponding form
+                    forms.forEach(form => {
+                        form.classList.remove('active');
+                        if (form.id === formId + 'Form') {
+                            form.classList.add('active');
+                        }
+                    });
+                });
+            });
+            
+            // Switch to register
+            switchToRegister.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchToRegisterTab();
+            });
+            
+            // Switch to login
+            switchToLogin.addEventListener('click', function(e) {
+                e.preventDefault();
+                switchToLoginTab();
+            });
+        }
+        
+        // Switch to Register Tab
+        function switchToRegisterTab() {
+            const registerTab = document.querySelector('[data-form="register"]');
+            const loginTab = document.querySelector('[data-form="login"]');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            loginTab.classList.remove('active');
+            registerTab.classList.add('active');
+            loginForm.classList.remove('active');
+            registerForm.classList.add('active');
+        }
+        
+        // Switch to Login Tab
+        function switchToLoginTab() {
+            const registerTab = document.querySelector('[data-form="register"]');
+            const loginTab = document.querySelector('[data-form="login"]');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            registerTab.classList.remove('active');
+            loginTab.classList.add('active');
+            registerForm.classList.remove('active');
+            loginForm.classList.add('active');
+        }
+        
+        // Setup Forms
+        function setupForms() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            
+            // Login form submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (!email || !password) {
+                    Stockify.showNotification('Please fill in all fields', 'error');
+                    return;
+                }
+                
+                // Show loading
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<div class="loading"></div>';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Reset button
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // Simulate successful login
+                    Stockify.showNotification('Login successful! Redirecting to dashboard...', 'success');
+                    
+                    // Redirect to dashboard after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }, 1500);
+            });
+            
+            // Register form submission
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const phone = document.getElementById('registerPhone').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const terms = document.getElementById('terms').checked;
+                
+                // Validate form
+                if (!name || !email || !password || !confirmPassword) {
+                    Stockify.showNotification('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                if (!terms) {
+                    Stockify.showNotification('You must agree to the Terms of Service', 'error');
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    Stockify.showNotification('Passwords do not match', 'error');
+                    return;
+                }
+                
+                if (password.length < 8) {
+                    Stockify.showNotification('Password must be at least 8 characters', 'error');
+                    return;
+                }
+                
+                // Show loading
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<div class="loading"></div>';
+                submitBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Reset button
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    
+                    // Simulate successful registration
+                    Stockify.showNotification('Account created successfully! Welcome to Stockify AI.', 'success');
+                    
+                    // Redirect to dashboard after 1.5 seconds
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                }, 1500);
+            });
+        }
+        
+        // Setup Social Buttons
+        function setupSocialButtons() {
+            const socialButtons = document.querySelectorAll('.social-btn');
+            
+            socialButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const provider = this.classList.contains('google') ? 'Google' : 'Apple';
+                    
+                    Stockify.showNotification(`${provider} login integration coming soon!`, 'info');
+                });
+            });
+        }
+        
+        // Check Password Strength
+        function checkPasswordStrength(password) {
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (!password) {
+                strengthFill.style.width = '0%';
+                strengthFill.style.backgroundColor = '#eee';
+                strengthText.textContent = 'Password strength: Weak';
+                return;
+            }
+            
+            let strength = 0;
+            let color = '#e74c3c'; // Red for weak
+            
+            // Check length
+            if (password.length >= 8) strength += 8;
+            if (password.length >= 8) strength += 8;
+            
+            // Check complexity
+            if (/[A-Z]/.test(password)) strength += 8;
+            if (/[0-9]/.test(password)) strength += 8;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 8;
+            
+            // Cap at 100
+            strength = Math.min(strength, 100);
+            
+            // Set color and text based on strength
+            if (strength < 50) {
+                color = '#e74c3c';
+                strengthText.textContent = 'Password strength: Weak';
+            } else if (strength < 75) {
+                color = '#f39c12';
+                strengthText.textContent = 'Password strength: Medium';
+            } else {
+                color = '#16c784';
+                strengthText.textContent = 'Password strength: Strong';
+            }
+            
+            // Update UI
+            strengthFill.style.width = strength + '%';
+            strengthFill.style.backgroundColor = color;
+        }
+        
+        // Switch to register form
+        function switchToRegister() {
+            const registerTab = document.querySelector('[data-form="register"]');
+            registerTab.click();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stockify AI - Cryptocurrency & AI Predictions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <style>
+        :root {
+            --primary: #244c75;
+            --secondary: #25e1de;
+            --crypto-green: #16c784;
+            --crypto-red: #ea3943;
+            --crypto-blue: #2775ca;
+            --crypto-purple: #8a2be2;
+            --crypto-orange: #f0b90b;
+            --light: #ecf0f1;
+            --dark: #0d1421;
+            --dark-card: #1e2a3a;
+            --ai-purple: #9b59b6;
+            --shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0d1421 0%, #1a2530 100%);
+            color: white;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header */
+        .crypto-header {
+            background: linear-gradient(135deg, rgba(36, 76, 117, 0.9) 0%, rgba(26, 37, 48, 0.9) 100%), url('https://images.unsplash.com/photo-1620336655055-bd87c5d1d73f?ixlib=rb-4.0.3') no-repeat center center/cover;
+            color: white;
+            padding: 80px 0 40px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .crypto-header h1 {
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .crypto-header p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+        
+        .crypto-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+        
+        .crypto-stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 15px;
+            min-width: 180px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* Navigation */
+        .crypto-nav {
+            background: rgba(30, 42, 58, 0.8);
+            padding: 20px 0;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .logo i {
+            color: var(--secondary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-links a.active {
+            color: var(--secondary);
+            background: rgba(37, 225, 222, 0.1);
+        }
+        
+        .crypto-search {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 8px 15px;
+            width: 300px;
+        }
+        
+        .crypto-search input {
+            background: none;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            flex: 1;
+            font-size: 0.95rem;
+        }
+        
+        .crypto-search input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .crypto-search button {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+        
+        /* Main Content */
+        .crypto-main {
+            padding: 40px 0;
+        }
+        
+        /* Crypto Tabs */
+        .crypto-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .crypto-tab {
+            background: var(--dark-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .crypto-tab.active {
+            background: var(--secondary);
+            color: var(--dark);
+            border-color: var(--secondary);
+        }
+        
+        .crypto-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+        
+        /* Top Cryptocurrencies */
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .crypto-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .crypto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+            border-color: rgba(37, 225, 222, 0.2);
+        }
+        
+        .crypto-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .crypto-name {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .crypto-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .crypto-icon.bitcoin {
+            background: linear-gradient(135deg, #f7931a 0%, #f0b90b 100%);
+        }
+        
+        .crypto-icon.ethereum {
+            background: linear-gradient(135deg, #627eea 0%, #8a2be2 100%);
+        }
+        
+        .crypto-icon.binance {
+            background: linear-gradient(135deg, #f0b90b 0%, #f7931a 100%);
+        }
+        
+        .crypto-icon.solana {
+            background: linear-gradient(135deg, #00ffa3 0%, #03e1ff 100%);
+        }
+        
+        .crypto-icon.cardano {
+            background: linear-gradient(135deg, #0033ad 0%, #0d47a1 100%);
+        }
+        
+        .crypto-icon.ripple {
+            background: linear-gradient(135deg, #00aae4 0%, #0085ca 100%);
+        }
+        
+        .crypto-symbol {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 400;
+        }
+        
+        .crypto-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .crypto-change {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+        }
+        
+        .change-up {
+            background: rgba(22, 199, 132, 0.15);
+            color: var(--crypto-green);
+        }
+        
+        .change-down {
+            background: rgba(234, 57, 67, 0.15);
+            color: var(--crypto-red);
+        }
+        
+        .crypto-stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value-small {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label-small {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .ai-prediction-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(155, 89, 182, 0.2);
+            color: var(--ai-purple);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Chart Section */
+        .chart-section {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .time-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .time-btn.active {
+            background: var(--secondary);
+            color: var(--dark);
+            border-color: var(--secondary);
+        }
+        
+        .time-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        /* AI Predictions Section */
+        .ai-predictions {
+            margin-bottom: 40px;
+        }
+        
+        .ai-predictions h2 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--secondary);
+        }
+        
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .prediction-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 30px;
+            border-left: 5px solid var(--ai-purple);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .prediction-crypto {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .prediction-accuracy {
+            background: rgba(155, 89, 182, 0.2);
+            color: var(--ai-purple);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .prediction-price {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .prediction-direction {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .direction-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .direction-up {
+            background: rgba(22, 199, 132, 0.15);
+            color: var(--crypto-green);
+        }
+        
+        .direction-down {
+            background: rgba(234, 57, 67, 0.15);
+            color: var(--crypto-red);
+        }
+        
+        .prediction-factors {
+            margin-top: 25px;
+        }
+        
+        .factor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .factor-item:last-child {
+            border-bottom: none;
+        }
+        
+        .factor-name {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .factor-value {
+            font-weight: 600;
+        }
+        
+        .factor-value.positive {
+            color: var(--crypto-green);
+        }
+        
+        .factor-value.negative {
+            color: var(--crypto-red);
+        }
+        
+        /* Market Overview */
+        .market-overview {
+            margin-bottom: 40px;
+        }
+        
+        .market-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .market-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .market-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+        
+        .market-card h4 {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 15px;
+        }
+        
+        .market-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        /* Crypto News */
+        .crypto-news {
+            margin-bottom: 60px;
+        }
+        
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .news-card {
+            background: var(--dark-card);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .news-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(37, 225, 222, 0.2);
+        }
+        
+        .news-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .news-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        .news-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .news-summary {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .news-link {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: gap 0.3s;
+        }
+        
+        .news-link:hover {
+            gap: 12px;
+        }
+        
+        /* Footer */
+        .crypto-footer {
+            background: rgba(13, 20, 33, 0.9);
+            padding: 50px 0 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h4 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: var(--secondary);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: var(--secondary);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .social-icons a:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: var(--secondary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .crypto-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .crypto-search {
+                width: 100%;
+                max-width: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .crypto-header {
+                padding: 60px 0 30px;
+            }
+            
+            .crypto-header h1 {
+                font-size: 2rem;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .crypto-tabs {
+                justify-content: center;
+            }
+            
+            .crypto-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .predictions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+        
+        /* Pulse Animation for Live Data */
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .live-pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--crypto-green);
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+
+    <nav class="crypto-nav">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>Stockify AI</span>
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+                <a href="stocks.html">Stocks</a>
+                <a href="crypto.html" class="active">Cryptocurrency</a>
+                <a href="newspage.html">AI News</a>
+                <a href="portfolio.html">Portfolio</a>
+            </div>
+            
+            <div class="crypto-search">
+                <input type="text" placeholder="Search cryptocurrency (BTC, ETH, etc.)" id="cryptoSearch">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="crypto-header">
+        <div class="container">
+            <h1>
+                <i class="fab fa-bitcoin"></i>
+                AI Cryptocurrency Intelligence
+            </h1>
+            <p>Live cryptocurrency prices, AI-powered predictions, and real-time market analysis powered by machine learning algorithms</p>
+            
+            <div class="crypto-stats">
+                <div class="crypto-stat">
+                    <div class="stat-value">$1.62T</div>
+                    <div class="stat-label">Total Market Cap</div>
+                </div>
+                <div class="crypto-stat">
+                    <div class="stat-value">$64.3B</div>
+                    <div class="stat-label">24h Trading Volume</div>
+                </div>
+                <div class="crypto-stat">
+                    <div class="stat-value" id="btcDominance">51.2%</div>
+                    <div class="stat-label">Bitcoin Dominance</div>
+                </div>
+                <div class="crypto-stat">
+                    <div class="stat-value" id="fearGreed">72</div>
+                    <div class="stat-label">Fear & Greed Index</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    
+
+    <!-- Main Content -->
+    <main class="container crypto-main">
+        <!-- Crypto Tabs -->
+        <div class="crypto-tabs">
+            <button class="crypto-tab active" data-tab="all">
+                <i class="fas fa-coins"></i> All Cryptos
+            </button>
+            <button class="crypto-tab" data-tab="top">
+                <i class="fas fa-fire"></i> Top Gainers
+            </button>
+            <button class="crypto-tab" data-tab="ai">
+                <i class="fas fa-robot"></i> AI Picks
+            </button>
+            <button class="crypto-tab" data-tab="defi">
+                <i class="fas fa-code"></i> DeFi
+            </button>
+            <button class="crypto-tab" data-tab="watchlist">
+                <i class="far fa-star"></i> Watchlist
+            </button>
+        </div>
+
+        <!-- Top Cryptocurrencies -->
+        <div class="crypto-grid" id="cryptoGrid">
+            <!-- Crypto cards will be populated by JavaScript -->
+        </div>
+
+        
+
+        <!-- AI Predictions Section -->
+        <section class="ai-predictions">
+            <h2><i class="fas fa-brain"></i> AI Price Predictions</h2>
+            <div class="predictions-grid">
+                <!-- Bitcoin Prediction -->
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <div class="prediction-crypto">
+                            <div class="crypto-icon bitcoin">
+                                <i class="fab fa-bitcoin"></i>
+                            </div>
+                            <div>
+                                <h3>Bitcoin (BTC)</h3>
+                                <div style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem;">Next 7 Days</div>
+                            </div>
+                        </div>
+                        <div class="prediction-accuracy">89% Accuracy</div>
+                    </div>
+                    
+                    <div class="prediction-price" id="btcPrediction">$44,215</div>
+                    
+                    <div class="prediction-direction">
+                        <div class="direction-badge direction-up">↑ STRONG BUY</div>
+                    </div>
+                    
+                    <div class="prediction-factors">
+                        <div class="factor-item">
+                            <span class="factor-name">Market Sentiment</span>
+                            <span class="factor-value positive">Very Bullish</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">Technical Analysis</span>
+                            <span class="factor-value positive">Overbought</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">On-chain Data</span>
+                            <span class="factor-value positive">Strong</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">Risk Level</span>
+                            <span class="factor-value">Medium</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ethereum Prediction -->
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <div class="prediction-crypto">
+                            <div class="crypto-icon ethereum">
+                                <i class="fab fa-ethereum"></i>
+                            </div>
+                            <div>
+                                <h3>Ethereum (ETH)</h3>
+                                <div style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem;">Next 7 Days</div>
+                            </div>
+                        </div>
+                        <div class="prediction-accuracy">84% Accuracy</div>
+                    </div>
+                    
+                    <div class="prediction-price" id="ethPrediction">$2,450</div>
+                    
+                    <div class="prediction-direction">
+                        <div class="direction-badge direction-up">↑ BUY</div>
+                    </div>
+                    
+                    <div class="prediction-factors">
+                        <div class="factor-item">
+                            <span class="factor-name">Dencun Upgrade</span>
+                            <span class="factor-value positive">Positive</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">Network Activity</span>
+                            <span class="factor-value positive">High</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">TVL Growth</span>
+                            <span class="factor-value positive">+12.5%</span>
+                        </div>
+                        <div class="factor-item">
+                            <span class="factor-name">Risk Level</span>
+                            <span class="factor-value">Low</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Overview -->
+        <section class="market-overview">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; color: var(--secondary);">
+                <i class="fas fa-chart-pie"></i> Market Overview
+            </h2>
+            <div class="market-cards">
+                <div class="market-card">
+                    <h4>Total Cryptocurrencies</h4>
+                    <div class="market-value" id="totalCryptos">12,847</div>
+                    <div style="color: var(--crypto-green); font-weight: 600;">+124 this week</div>
+                </div>
+                <div class="market-card">
+                    <h4>Market Sentiment</h4>
+                    <div class="market-value" style="color: var(--crypto-green);">Bullish</div>
+                    <div style="color: rgba(255, 255, 255, 0.7);">Greed Index: 72/100</div>
+                </div>
+                <div class="market-card">
+                    <h4>BTC Dominance</h4>
+                    <div class="market-value" id="btcDomValue">51.2%</div>
+                    <div style="color: var(--crypto-red); font-weight: 600;">-0.8% today</div>
+                </div>
+                <div class="market-card">
+                    <h4>Total DeFi TVL</h4>
+                    <div class="market-value" id="defiTVL">$78.4B</div>
+                    <div style="color: var(--crypto-green); font-weight: 600;">+5.2% today</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crypto News -->
+        <section class="crypto-news">
+            <h2 style="font-size: 2rem; margin-bottom: 30px; color: var(--secondary);">
+                <i class="fas fa-newspaper"></i> Latest Crypto News
+            </h2>
+            <div class="news-grid" id="cryptoNews">
+                <!-- News cards will be populated by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="crypto-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>Stockify Crypto</h4>
+                    <p>Advanced AI-powered cryptocurrency intelligence platform with real-time predictions and market analysis.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-telegram"></i></a>
+                        <a href="#"><i class="fab fa-discord"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4>AI Features</h4>
+                    <ul>
+                        <li><a href="#">Price Predictions</a></li>
+                        <li><a href="#">Sentiment Analysis</a></li>
+                        <li><a href="#">Risk Assessment</a></li>
+                        <li><a href="#">Portfolio AI</a></li>
+                        <li><a href="#">Trading Signals</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Crypto Glossary</a></li>
+                        <li><a href="#">Learning Center</a></li>
+                        <li><a href="#">API Documentation</a></li>
+                        <li><a href="#">Market Research</a></li>
+                        <li><a href="#">Whitepapers</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><i class="fas fa-envelope"></i> crypto@stockify.com</li>
+                        <li><i class="fas fa-phone"></i> +1 (555) 123-4567</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Singapore</li>
+                        <li><i class="fas fa-clock"></i> 24/7 Crypto Monitoring</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2025 Stockify Crypto AI. All rights reserved. | Cryptocurrency investments are highly volatile. Past performance is not indicative of future results.</p>
+                <p style="margin-top: 10px; font-size: 0.8rem;"><i class="fas fa-robot"></i> AI predictions update every 15 minutes based on real-time market data.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Comprehensive cryptocurrency database
+        const cryptocurrencies = [
+            {
+                id: 1,
+                name: "Bitcoin",
+                symbol: "BTC",
+                price: 42189.24,
+                change24h: 2.45,
+                marketCap: 826.5,
+                volume24h: 28.4,
+                iconClass: "bitcoin",
+                icon: "fab fa-bitcoin",
+                aiPrediction: "bullish",
+                aiConfidence: 89,
+                category: ["all", "top", "ai"]
+            },
+            {
+                id: 2,
+                name: "Ethereum",
+                symbol: "ETH",
+                price: 2189.34,
+                change24h: 1.87,
+                marketCap: 263.2,
+                volume24h: 12.8,
+                iconClass: "ethereum",
+                icon: "fab fa-ethereum",
+                aiPrediction: "bullish",
+                aiConfidence: 84,
+                category: ["all", "top", "ai", "defi"]
+            },
+            {
+                id: 3,
+                name: "Binance Coin",
+                symbol: "BNB",
+                price: 405.67,
+                change24h: 3.21,
+                marketCap: 62.4,
+                volume24h: 1.8,
+                iconClass: "binance",
+                icon: "fas fa-chart-line",
+                aiPrediction: "bullish",
+                aiConfidence: 82,
+                category: ["all", "top"]
+            },
+            {
+                id: 4,
+                name: "Solana",
+                symbol: "SOL",
+                price: 102.45,
+                change24h: 5.67,
+                marketCap: 44.8,
+                volume24h: 3.2,
+                iconClass: "solana",
+                icon: "fas fa-bolt",
+                aiPrediction: "bullish",
+                aiConfidence: 91,
+                category: ["all", "top", "ai", "defi"]
+            },
+            {
+                id: 5,
+                name: "Cardano",
+                symbol: "ADA",
+                price: 0.512,
+                change24h: -1.23,
+                marketCap: 18.2,
+                volume24h: 0.8,
+                iconClass: "cardano",
+                icon: "fas fa-chart-area",
+                aiPrediction: "neutral",
+                aiConfidence: 68,
+                category: ["all", "defi"]
+            },
+            {
+                id: 6,
+                name: "Ripple",
+                symbol: "XRP",
+                price: 0.623,
+                change24h: 0.45,
+                marketCap: 33.9,
+                volume24h: 1.2,
+                iconClass: "ripple",
+                icon: "fas fa-exchange-alt",
+                aiPrediction: "neutral",
+                aiConfidence: 72,
+                category: ["all"]
+            },
+            {
+                id: 7,
+                name: "Polkadot",
+                symbol: "DOT",
+                price: 7.89,
+                change24h: 2.34,
+                marketCap: 10.2,
+                volume24h: 0.5,
+                iconClass: "ethereum",
+                icon: "fas fa-circle",
+                aiPrediction: "bullish",
+                aiConfidence: 79,
+                category: ["all", "defi"]
+            },
+            {
+                id: 8,
+                name: "Dogecoin",
+                symbol: "DOGE",
+                price: 0.089,
+                change24h: 4.56,
+                marketCap: 12.7,
+                volume24h: 0.9,
+                iconClass: "binance",
+                icon: "fas fa-dog",
+                aiPrediction: "bullish",
+                aiConfidence: 65,
+                category: ["all", "top"]
+            },
+            {
+                id: 9,
+                name: "Avalanche",
+                symbol: "AVAX",
+                price: 36.78,
+                change24h: 3.45,
+                marketCap: 13.8,
+                volume24h: 0.6,
+                iconClass: "solana",
+                icon: "fas fa-mountain",
+                aiPrediction: "bullish",
+                aiConfidence: 86,
+                category: ["all", "ai", "defi"]
+            },
+            {
+                id: 10,
+                name: "Chainlink",
+                symbol: "LINK",
+                price: 18.23,
+                change24h: 1.89,
+                marketCap: 10.7,
+                volume24h: 0.4,
+                iconClass: "ethereum",
+                icon: "fas fa-link",
+                aiPrediction: "bullish",
+                aiConfidence: 81,
+                category: ["all", "defi"]
+            }
+        ];
+
+        // Crypto news data
+        const cryptoNews = [
+            {
+                id: 1,
+                title: "Bitcoin ETF inflows hit record $623 million in single day",
+                summary: "Spot Bitcoin ETFs recorded their highest single-day inflow amid growing institutional adoption.",
+                time: "2 hours ago",
+                source: "CoinDesk"
+            },
+            {
+                id: 2,
+                title: "Ethereum Dencun upgrade successfully reduces layer-2 fees by 90%",
+                summary: "The Dencun upgrade has dramatically reduced transaction costs on Ethereum layer-2 networks.",
+                time: "5 hours ago",
+                source: "Decrypt"
+            },
+            {
+                id: 3,
+                title: "SEC delays decision on Ethereum ETF, market reacts",
+                summary: "The SEC has postponed its decision on several Ethereum ETF applications until May.",
+                time: "8 hours ago",
+                source: "Bloomberg"
+            },
+            {
+                id: 4,
+                title: "Solana network activity surges 300% amid memecoin frenzy",
+                summary: "Solana's daily active addresses have tripled as memecoin trading activity explodes.",
+                time: "12 hours ago",
+                source: "The Block"
+            },
+            {
+                id: 5,
+                title: "Binance resumes operations in multiple countries after regulatory compliance",
+                summary: "The exchange has successfully met regulatory requirements in several key markets.",
+                time: "1 day ago",
+                source: "CryptoSlate"
+            },
+            {
+                id: 6,
+                title: "Institutional crypto investment products see 11th consecutive week of inflows",
+                summary: "Digital asset investment products attracted $1.1 billion in inflows last week.",
+                time: "1 day ago",
+                source: "CoinShares"
+            }
+        ];
+
+        // DOM elements
+        const cryptoGrid = document.getElementById('cryptoGrid');
+        const cryptoNewsContainer = document.getElementById('cryptoNews');
+        const cryptoChart = document.getElementById('cryptoChart');
+        const cryptoSearch = document.getElementById('cryptoSearch');
+        const searchBtn = document.getElementById('searchBtn');
+        const cryptoTabs = document.querySelectorAll('.crypto-tab');
+        const timeButtons = document.querySelectorAll('.time-btn');
+        const btcPrediction = document.getElementById('btcPrediction');
+        const ethPrediction = document.getElementById('ethPrediction');
+        const btcDominance = document.getElementById('btcDominance');
+        const fearGreed = document.getElementById('fearGreed');
+        const totalCryptos = document.getElementById('totalCryptos');
+        const btcDomValue = document.getElementById('btcDomValue');
+        const defiTVL = document.getElementById('defiTVL');
+        const chartCryptoName = document.getElementById('chartCryptoName');
+        const currentPrice = document.getElementById('currentPrice');
+        const dailyChange = document.getElementById('dailyChange');
+        const marketCap = document.getElementById('marketCap');
+        const dailyVolume = document.getElementById('dailyVolume');
+
+        // Global variables
+        let currentTab = 'all';
+        let currentTimeFrame = '1d';
+        let cryptoChartInstance = null;
+        let currentChartCrypto = 'BTC';
+
+        // Format currency
+        function formatCurrency(value, isCrypto = false) {
+            if (isCrypto && value < 1) {
+                return `$${value.toFixed(4)}`;
+            }
+            if (value >= 1e9) {
+                return `$${(value / 1e9).toFixed(2)}B`;
+            }
+            if (value >= 1e6) {
+                return `$${(value / 1e6).toFixed(2)}M`;
+            }
+            return `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        // Format percentage
+        function formatPercentage(value) {
+            const prefix = value >= 0 ? '+' : '';
+            return `${prefix}${value.toFixed(2)}%`;
+        }
+
+        // Generate random price data for chart
+        function generatePriceData(timeFrame, basePrice = 42189) {
+            let dataPoints = 24;
+            let volatility = 0.02;
+            
+            switch(timeFrame) {
+                case '7d': dataPoints = 168; volatility = 0.03; break;
+                case '30d': dataPoints = 30; volatility = 0.04; break;
+                case '90d': dataPoints = 90; volatility = 0.05; break;
+                case '1y': dataPoints = 365; volatility = 0.08; break;
+            }
+            
+            const data = [];
+            let currentPrice = basePrice;
+            
+            for (let i = 0; i < dataPoints; i++) {
+                // Random walk with slight upward bias
+                const change = (Math.random() - 0.45) * volatility;
+                currentPrice *= (1 + change);
+                data.push(currentPrice);
+            }
+            
+            return data;
+        }
+
+        // Generate labels for chart
+        function generateChartLabels(timeFrame) {
+            switch(timeFrame) {
+                case '1d':
+                    return Array.from({ length: 24 }, (_, i) => {
+                        const hour = i < 12 ? `${i} AM` : `${i-12} PM`;
+                        return i === 0 ? '12 AM' : hour;
+                    });
+                case '7d':
+                    return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                case '30d':
+                    return Array.from({ length: 30 }, (_, i) => `Day ${i+1}`);
+                case '90d':
+                    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+                case '1y':
+                    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            }
+        }
+
+        // Initialize chart
+        function initChart() {
+            const ctx = cryptoChart.getContext('2d');
+            
+            const data = generatePriceData(currentTimeFrame);
+            const labels = generateChartLabels(currentTimeFrame);
+            
+            // Destroy existing chart instance
+            if (cryptoChartInstance) {
+                cryptoChartInstance.destroy();
+            }
+            
+            // Create gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(37, 225, 222, 0.3)');
+            gradient.addColorStop(1, 'rgba(37, 225, 222, 0)');
+            
+            cryptoChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Price',
+                        data: data,
+                        borderColor: '#25e1de',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            backgroundColor: 'rgba(30, 42, 58, 0.9)',
+                            titleColor: 'white',
+                            bodyColor: 'white',
+                            borderColor: '#25e1de',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return `Price: $${context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.05)'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        // Render cryptocurrency cards
+        function renderCryptos(filter = 'all') {
+            cryptoGrid.innerHTML = '';
+            
+            let filteredCryptos = cryptocurrencies;
+            
+            if (filter === 'top') {
+                filteredCryptos = cryptocurrencies
+                    .filter(crypto => crypto.change24h > 0)
+                    .sort((a, b) => b.change24h - a.change24h);
+            } else if (filter === 'ai') {
+                filteredCryptos = cryptocurrencies
+                    .filter(crypto => crypto.aiConfidence >= 80)
+                    .sort((a, b) => b.aiConfidence - a.aiConfidence);
+            } else if (filter === 'defi') {
+                filteredCryptos = cryptocurrencies.filter(crypto => crypto.category.includes('defi'));
+            }
+            
+            filteredCryptos.forEach(crypto => {
+                const card = document.createElement('div');
+                card.className = 'crypto-card';
+                card.dataset.symbol = crypto.symbol;
+                
+                const changeClass = crypto.change24h >= 0 ? 'change-up' : 'change-down';
+                const changeIcon = crypto.change24h >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+                
+                // Get AI prediction text
+                let predictionText = 'Neutral';
+                if (crypto.aiPrediction === 'bullish') predictionText = 'Bullish';
+                if (crypto.aiPrediction === 'bearish') predictionText = 'Bearish';
+                
+                card.innerHTML = `
+                    <div class="ai-prediction-badge">
+                        <i class="fas fa-robot"></i> ${predictionText}
+                    </div>
+                    
+                    <div class="crypto-card-header">
+                        <div class="crypto-name">
+                            <div class="crypto-icon ${crypto.iconClass}">
+                                <i class="${crypto.icon}"></i>
+                            </div>
+                            <div>
+                                <h3>${crypto.name}</h3>
+                                <div class="crypto-symbol">${crypto.symbol}</div>
+                            </div>
+                        </div>
+                        <div class="crypto-change ${changeClass}">
+                            <i class="fas ${changeIcon}"></i>
+                            ${formatPercentage(crypto.change24h)}
+                        </div>
+                    </div>
+                    
+                    <div class="crypto-price">${formatCurrency(crypto.price, crypto.price < 1)}</div>
+                    
+                    <div class="crypto-stats-row">
+                        <div class="stat-item">
+                            <div class="stat-value-small">${formatCurrency(crypto.marketCap * 1e9)}</div>
+                            <div class="stat-label-small">Market Cap</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value-small">${formatCurrency(crypto.volume24h * 1e9)}</div>
+                            <div class="stat-label-small">24h Volume</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value-small">${crypto.aiConfidence}%</div>
+                            <div class="stat-label-small">AI Confidence</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Add click event to show chart for this crypto
+                card.addEventListener('click', function() {
+                    const symbol = this.dataset.symbol;
+                    const cryptoData = cryptocurrencies.find(c => c.symbol === symbol);
+                    if (cryptoData) {
+                        updateChartForCrypto(cryptoData);
+                        showNotification(`Loading ${cryptoData.name} chart...`);
+                    }
+                });
+                
+                cryptoGrid.appendChild(card);
+            });
+        }
+
+        // Update chart for specific cryptocurrency
+        function updateChartForCrypto(crypto) {
+            currentChartCrypto = crypto.symbol;
+            chartCryptoName.textContent = `${crypto.name} (${crypto.symbol}) Price Chart`;
+            currentPrice.textContent = formatCurrency(crypto.price, crypto.price < 1);
+            dailyChange.textContent = formatPercentage(crypto.change24h);
+            dailyChange.style.color = crypto.change24h >= 0 ? 'var(--crypto-green)' : 'var(--crypto-red)';
+            marketCap.textContent = formatCurrency(crypto.marketCap * 1e9);
+            dailyVolume.textContent = formatCurrency(crypto.volume24h * 1e9);
+            
+            // Regenerate chart with new base price
+            initChart();
+        }
+
+        // Render crypto news
+        function renderCryptoNews() {
+            cryptoNewsContainer.innerHTML = '';
+            
+            cryptoNews.forEach(news => {
+                const newsCard = document.createElement('div');
+                newsCard.className = 'news-card';
+                
+                newsCard.innerHTML = `
+                    <div class="news-header">
+                        <div class="news-time">
+                            <i class="far fa-clock"></i> ${news.time}
+                        </div>
+                        <div style="color: var(--secondary); font-weight: 600;">${news.source}</div>
+                    </div>
+                    <h3 class="news-title">${news.title}</h3>
+                    <p class="news-summary">${news.summary}</p>
+                    <a href="#" class="news-link" data-id="${news.id}">
+                        Read Full Analysis <i class="fas fa-arrow-right"></i>
+                    </a>
+                `;
+                
+                cryptoNewsContainer.appendChild(newsCard);
+            });
+        }
+
+        // Update market stats
+        function updateMarketStats() {
+            // Update BTC dominance with random walk
+            let currentBtcDom = parseFloat(btcDominance.textContent);
+            let change = (Math.random() - 0.5) * 0.2;
+            let newBtcDom = Math.max(48, Math.min(55, currentBtcDom + change));
+            btcDominance.textContent = newBtcDom.toFixed(1) + '%';
+            btcDomValue.textContent = newBtcDom.toFixed(1) + '%';
+            
+            // Update Fear & Greed Index
+            let currentFearGreed = parseInt(fearGreed.textContent);
+            change = (Math.random() - 0.5) * 5;
+            let newFearGreed = Math.max(20, Math.min(85, currentFearGreed + change));
+            fearGreed.textContent = Math.round(newFearGreed);
+            
+            // Update total cryptos
+            let currentCryptos = parseInt(totalCryptos.textContent.replace(',', ''));
+            if (Math.random() > 0.7) {
+                currentCryptos += Math.floor(Math.random() * 5);
+                totalCryptos.textContent = currentCryptos.toLocaleString();
+            }
+            
+            // Update DeFi TVL
+            let currentTVL = parseFloat(defiTVL.textContent.replace('$', '').replace('B', ''));
+            change = (Math.random() - 0.3) * 0.2;
+            let newTVL = Math.max(75, Math.min(82, currentTVL + change));
+            defiTVL.textContent = `$${newTVL.toFixed(1)}B`;
+        }
+
+        // Update AI predictions
+        function updateAIPredictions() {
+            // Find BTC and ETH in our data
+            const btc = cryptocurrencies.find(c => c.symbol === 'BTC');
+            const eth = cryptocurrencies.find(c => c.symbol === 'ETH');
+            
+            if (btc) {
+                // Calculate predicted price with some randomness
+                const btcPredictionFactor = 1 + (btc.aiConfidence / 1000) + (Math.random() * 0.02 - 0.01);
+                const btcPredictedPrice = btc.price * btcPredictionFactor;
+                btcPrediction.textContent = formatCurrency(btcPredictedPrice);
+            }
+            
+            if (eth) {
+                const ethPredictionFactor = 1 + (eth.aiConfidence / 1000) + (Math.random() * 0.02 - 0.01);
+                const ethPredictedPrice = eth.price * ethPredictionFactor;
+                ethPrediction.textContent = formatCurrency(ethPredictedPrice);
+            }
+        }
+
+        // Update crypto prices (simulated real-time)
+        function updateCryptoPrices() {
+            cryptocurrencies.forEach(crypto => {
+                // Small random change
+                const change = (Math.random() - 0.5) * 0.5;
+                crypto.price *= (1 + change / 100);
+                crypto.change24h += change;
+                
+                // Ensure change stays within reasonable bounds
+                crypto.change24h = Math.max(-10, Math.min(10, crypto.change24h));
+                
+                // Update market cap and volume proportionally
+                crypto.marketCap *= (1 + change / 100);
+                crypto.volume24h *= (1 + (Math.random() - 0.3) * 0.3);
+            });
+            
+            // Re-render cryptos if current tab is active
+            renderCryptos(currentTab);
+            
+            // Update chart if showing the current crypto
+            if (cryptoChartInstance) {
+                const currentCrypto = cryptocurrencies.find(c => c.symbol === currentChartCrypto);
+                if (currentCrypto) {
+                    updateChartForCrypto(currentCrypto);
+                }
+            }
+        }
+
+        // Setup tab functionality
+        function setupTabs() {
+            cryptoTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    cryptoTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Get filter value
+                    currentTab = this.dataset.tab;
+                    
+                    // Render filtered cryptos
+                    renderCryptos(currentTab);
+                    
+                    // Show notification
+                    showNotification(`Showing ${currentTab === 'all' ? 'all cryptocurrencies' : currentTab + ' cryptos'}`);
+                });
+            });
+        }
+
+        // Setup time frame buttons
+        function setupTimeButtons() {
+            timeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    timeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Get time frame
+                    currentTimeFrame = this.dataset.time;
+                    
+                    // Update chart
+                    initChart();
+                    
+                    // Show notification
+                    showNotification(`Chart updated to ${currentTimeFrame} view`);
+                });
+            });
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            searchBtn.addEventListener('click', performSearch);
+            cryptoSearch.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        function performSearch() {
+            const query = cryptoSearch.value.trim().toUpperCase();
+            
+            if (!query) {
+                showNotification('Please enter a cryptocurrency symbol (BTC, ETH, etc.)');
+                return;
+            }
+            
+            // Find cryptocurrency
+            const foundCrypto = cryptocurrencies.find(crypto => 
+                crypto.symbol === query || crypto.name.toUpperCase().includes(query)
+            );
+            
+            if (foundCrypto) {
+                // Update chart for this crypto
+                updateChartForCrypto(foundCrypto);
+                
+                // Scroll to chart
+                document.querySelector('.chart-section').scrollIntoView({ behavior: 'smooth' });
+                
+                // Clear search
+                cryptoSearch.value = '';
+                
+                showNotification(`Showing ${foundCrypto.name} (${foundCrypto.symbol})`);
+            } else {
+                showNotification(`Cryptocurrency "${query}" not found. Try BTC, ETH, SOL, etc.`);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: var(--dark-card);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                border-left: 4px solid var(--secondary);
+                animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+                max-width: 350px;
+            `;
+            
+            notification.innerHTML = `
+                <i class="fas fa-info-circle" style="color: var(--secondary);"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        // Add CSS for notification animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes fadeOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize the page
+        function init() {
+            // Initial render
+            renderCryptos();
+            renderCryptoNews();
+            initChart();
+            
+            // Setup event handlers
+            setupTabs();
+            setupTimeButtons();
+            setupSearch();
+            
+            // Update predictions
+            updateAIPredictions();
+            
+            // Set up real-time updates
+            setInterval(updateCryptoPrices, 10000); // Update every 10 seconds
+            setInterval(updateMarketStats, 15000); // Update market stats every 15 seconds
+            setInterval(updateAIPredictions, 30000); // Update AI predictions every 30 seconds
+            
+            // Initialize with Bitcoin chart
+            const btc = cryptocurrencies.find(c => c.symbol === 'BTC');
+            if (btc) {
+                updateChartForCrypto(btc);
+            }
+            
+            // Add click handlers for news links
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.news-link')) {
+                    e.preventDefault();
+                    const newsId = e.target.closest('.news-link').dataset.id;
+                    const newsItem = cryptoNews.find(item => item.id == newsId);
+                    
+                    if (newsItem) {
+                        showNotification(`Opening full analysis: ${newsItem.title}`);
+                        // In a real app, this would open a detailed view
+                    }
+                }
+            });
+            
+            // Welcome notification
+            setTimeout(() => {
+                showNotification('Welcome to Stockify Crypto AI! Real-time data updates every 10 seconds.');
+            }, 1000);
+        }
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
